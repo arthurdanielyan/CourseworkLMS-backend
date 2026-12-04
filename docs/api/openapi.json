@@ -2240,7 +2240,7 @@
             "minimum" : 0
           }
         },
-        "required" : [ "description", "publisher", "title" ]
+        "required" : [ "description", "language_id", "publisher", "title" ]
       },
       "BookSummaryResponse" : {
         "type" : "object",

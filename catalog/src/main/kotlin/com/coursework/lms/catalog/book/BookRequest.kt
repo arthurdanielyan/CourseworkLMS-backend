@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 
 data class BookRequest(
@@ -28,8 +29,10 @@ data class BookRequest(
     @Size(max = 50)
     @field:Schema(description = "A name; one the library doesn't know yet is added", example = "Pearson")
     val publisher: String,
+    // Nullable so a missing language reaches @NotNull and gets a field error, not an unreadable-body 400.
+    @NotNull
     @field:Schema(example = "1")
-    val languageId: Int,
+    val languageId: Int?,
     @field:ArraySchema(schema = Schema(example = "2"))
     val categoryIds: List<Int> = emptyList(),
     @Min(1000)

@@ -12,7 +12,7 @@ class BookFormMapper {
             description = from.description.trim(),
             authors = from.authors.mapNotNull { it.trimToNull() },
             publisher = from.publisher.trim(),
-            languageId = from.languageId,
+            languageId = checkNotNull(from.languageId),
             categoryIds = from.categoryIds,
             publicationYear = from.publicationYear,
             edition = from.edition.trimToNull(),

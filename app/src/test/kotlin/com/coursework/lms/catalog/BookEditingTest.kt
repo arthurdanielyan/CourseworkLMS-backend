@@ -98,6 +98,16 @@ class BookEditingTest : IntegrationTest() {
     }
 
     @Test
+    fun `a book needs a language`() {
+        val withoutLanguage = bookJson().replace("\"language_id\": 1, ", "")
+        create(SeedUsers.admin, withoutLanguage).andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("validation_failed") }
+            jsonPath("$.errors[0].field") { value("language_id") }
+        }
+    }
+
+    @Test
     fun `added copies go to the waitlist first, and held ones cannot be removed`() {
         val bookId = create(SeedUsers.admin, bookJson(extra = """, "total_copies": 1""")).idOf()
         try {
