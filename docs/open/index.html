@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open the LMS app</title>
+<style>
+  :root { --bg: #fdf7ff; --text: #1d1b20; --muted: #49454f; --accent: #6750a4; --on-accent: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141218; --text: #e6e0e9; --muted: #cac4d0; --accent: #d0bcff; --on-accent: #381e72; }
+  }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 360px; padding: 24px 16px; text-align: center; }
+  h1 { font-size: 24px; font-weight: 500; margin: 0 0 12px; }
+  p { color: var(--muted); margin: 0 0 24px; }
+  a.button {
+    display: inline-block; padding: 12px 28px; border-radius: 999px; text-decoration: none;
+    background: var(--accent); color: var(--on-accent); font-weight: 500;
+  }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Polytech Library</h1>
+  <p id="message">Opening the LMS app…</p>
+  <a id="open" class="button" href="lms://open" hidden>Open the LMS app</a>
+</main>
+<script>
+  // Notification emails link here because mail apps drop links with the app's own lms:// scheme.
+  const userAgent = navigator.userAgent;
+  const isAndroid = /Android/i.test(userAgent);
+  const isIos = /iPhone|iPad|iPod/i.test(userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const page = location.origin + location.pathname;
+  const message = document.getElementById("message");
+  const button = document.getElementById("open");
+  const notInstalled = "The LMS app isn't installed on this phone.";
+
+  if (new URLSearchParams(location.search).has("missing")) {
+    message.textContent = notInstalled;
+  } else if (isAndroid || isIos) {
+    // Android's intent link opens the app, or comes back here with ?missing when it isn't installed.
+    const target = isAndroid
+      ? "intent://open#Intent;scheme=lms;package=com.coursework.lms;S.browser_fallback_url="
+        + encodeURIComponent(page + "?missing") + ";end"
+      : "lms://open";
+    button.href = target;
+    button.hidden = false;
+    location.href = target;
+    // Still here after a moment: the app didn't open, so the button lets the user try again.
+    setTimeout(() => {
+      if (!document.hidden) message.textContent = "Tap the button to open the app. " + (isIos ? "If nothing happens, " + notInstalled.charAt(0).toLowerCase() + notInstalled.slice(1) : "");
+    }, 1500);
+  } else {
+    message.textContent = "Open this link on the phone where the LMS app is installed.";
+  }
+</script>
+</body>
+</html>
