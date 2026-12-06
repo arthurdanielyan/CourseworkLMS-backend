@@ -12,6 +12,7 @@ import org.jetbrains.exposed.v1.jdbc.update
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.transaction.support.TransactionTemplate
+import org.springframework.web.util.HtmlUtils
 import java.time.Clock
 import java.time.OffsetDateTime
 
@@ -21,6 +22,7 @@ class NotificationMailer(
     private val emailSender: EmailSender,
     private val transactionTemplate: TransactionTemplate,
     private val clock: Clock,
+    private val properties: NotificationProperties,
 ) {
 
     private val log = LoggerFactory.getLogger(NotificationMailer::class.java)
@@ -38,10 +40,12 @@ class NotificationMailer(
         // One transaction per email: a mail server failure leaves just that one unmarked, to be tried next time.
         pending.forEach { row ->
             try {
+                val message = row[NotificationsTable.message]
                 emailSender.send(
                     to = row[UsersTable.email],
                     subject = row[NotificationsTable.title],
-                    body = "${row[NotificationsTable.message]}\n\nYou can see all your notifications in the LMS app.",
+                    body = "$message\n\nYou can see all your notifications in the LMS app: ${properties.appLink}",
+                    html = htmlBody(message),
                 )
                 transactionTemplate.executeWithoutResult {
                     NotificationsTable.update({ NotificationsTable.id eq row[NotificationsTable.id] }) {
@@ -52,6 +56,14 @@ class NotificationMailer(
                 log.warn("Could not email notification {}", row[NotificationsTable.id], error)
             }
         }
+    }
+
+    private fun htmlBody(message: String): String {
+        // The message holds book titles, so it is escaped; a link in plain text would not open the app (Gmail drops
+        // custom schemes), hence the https page that forwards to it.
+        val text = HtmlUtils.htmlEscape(message).replace("\n", "<br>")
+        val link = HtmlUtils.htmlEscape(properties.appLink)
+        return "<p>$text</p><p>You can see all your notifications in the <a href=\"$link\">LMS app</a>.</p>"
     }
 
     private companion object {

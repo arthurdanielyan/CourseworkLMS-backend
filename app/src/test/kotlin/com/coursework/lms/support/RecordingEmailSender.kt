@@ -15,6 +15,7 @@ class RecordingEmailSender : EmailSender {
         val to: String,
         val subject: String,
         val body: String,
+        val html: String?,
     )
 
     private val sent = CopyOnWriteArrayList<Email>()
@@ -23,11 +24,13 @@ class RecordingEmailSender : EmailSender {
         to: String,
         subject: String,
         body: String,
+        html: String?,
     ) {
         sent += Email(
             to = to,
             subject = subject,
             body = body,
+            html = html,
         )
     }
 

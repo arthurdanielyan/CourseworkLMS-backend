@@ -39,13 +39,15 @@ data class Notification(
 
 /**
  * Bound from `lms.notifications.*`. [pickupReminderBefore] is how long before the Pickup Window closes the reminder
- * goes out; [reminderHour] is the hour of the library's day from which return and overdue reminders go out.
+ * goes out; [reminderHour] is the hour of the library's day from which return and overdue reminders go out;
+ * [appLink] is the page that notification emails link to, which opens the mobile app.
  */
 @ConfigurationProperties("lms.notifications")
 data class NotificationProperties(
     val pickupReminderBefore: Duration = Duration.ofHours(12),
     val reminderHour: Int = 9,
     val retention: Duration = Duration.ofDays(90),
+    val appLink: String = "https://arthurdanielyan.github.io/CourseworkLMS-backend/open/",
 )
 
 @Configuration

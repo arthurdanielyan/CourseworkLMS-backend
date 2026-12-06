@@ -150,6 +150,26 @@ class NotificationsTest : IntegrationTest() {
     }
 
     @Test
+    fun `a notification email links to the LMS app`() {
+        val email = auth.newEmail()
+        val user = auth.register(email)
+        val bookId = freeBook()
+        val reservationId = reserve(bookId, user.bearer).idOf()
+        post("/api/v1/reservations/$reservationId/hand-over", tokens.bearer(SeedUsers.admin))
+        try {
+            notificationJob.run()
+
+            val reminder = emails.sentTo(email).last()
+            assertThat(reminder.body).endsWith("You can see all your notifications in the LMS app: $APP_LINK")
+            assertThat(reminder.html)
+                .startsWith("<p>")
+                .endsWith("""<p>You can see all your notifications in the <a href="$APP_LINK">LMS app</a>.</p>""")
+        } finally {
+            post("/api/v1/reservations/$reservationId/return", tokens.bearer(SeedUsers.admin))
+        }
+    }
+
+    @Test
     fun `other people's notifications are out of reach`() {
         val owner = auth.register()
         val stranger = auth.register()
@@ -256,5 +276,6 @@ class NotificationsTest : IntegrationTest() {
 
     private companion object {
         const val INSUFFICIENT_PRIVILEGE = "42501"
+        const val APP_LINK = "https://arthurdanielyan.github.io/CourseworkLMS-backend/open/"
     }
 }
